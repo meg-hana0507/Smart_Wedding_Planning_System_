@@ -7,7 +7,7 @@
 #
 # Dashboard, Analytics, and Reminders are in guest_insights.py.
 # Database operations remain in services/guest_service.py.
-# ============================================================
+# ===========================================================
 
 import streamlit as st
 
