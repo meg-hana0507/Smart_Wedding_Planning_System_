@@ -1,7 +1,7 @@
 from datetime import date
 
 from sqlalchemy.orm import selectinload
-
+ 
 from database.initialize_db import SessionLocal
 from database.models import Guest, Invitation, WeddingProfile
 
