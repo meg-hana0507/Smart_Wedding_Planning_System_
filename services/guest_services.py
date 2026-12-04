@@ -1,4 +1,3 @@
-
 # Guest service compatibility layer
 # Reuses the existing Attendees guest-management functions.
 
