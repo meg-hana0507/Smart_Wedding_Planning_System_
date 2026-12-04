@@ -1,7 +1,7 @@
 from database.initialize_db import SessionLocal
 from database.models import WeddingProfile
 
-
+ 
 # Convert wedding profile into a safe dictionary
 def _profile_to_dict(profile):
     if not profile:
