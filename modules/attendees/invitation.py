@@ -8,7 +8,7 @@ INVITATION_STATUSES = ["Not Sent", "Sent"]
 
 RSVP_STATUSES = ["Pending", "Accepted", "Declined"]
 
-
+ 
 # --------------------------------------------------
 # HELPER FUNCTIONS
 # --------------------------------------------------
