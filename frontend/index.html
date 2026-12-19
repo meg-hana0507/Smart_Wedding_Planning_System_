@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding AI Assistant</title>
+    <link rel="stylesheet" href="chatbot.css">
+</head>
+<body>
+
+<div class="chat-container">
+
+    <header class="chat-header">
+        <div class="bot-profile">
+            <div class="bot-avatar">💍</div>
+            <div>
+                <h2>Wedding Assistant</h2>
+                <p><span class="online-dot">●</span> Online | Ready to help</p>
+            </div>
+        </div>
+
+        <button id="clear-chat" class="clear-btn" title="Clear chat">
+            ↻
+        </button>
+    </header>
+
+    <main id="chat-messages" class="chat-messages">
+
+        <div class="welcome-message">
+            <h3>Welcome! 👋</h3>
+            <p>
+                I'm your Wedding Planning Assistant.
+                I can help you manage your wedding budget,
+                expenses and payments.
+            </p>
+            <p>What would you like to know?</p>
+        </div>
+
+        <div class="quick-questions">
+            <button class="quick-btn"
+                data-question="What is my total budget?">
+                💰 Total Budget
+            </button>
+
+            <button class="quick-btn"
+                data-question="How much have I paid?">
+                💳 Paid Amount
+            </button>
+
+            <button class="quick-btn"
+                data-question="What is my remaining amount?">
+                📊 Remaining Amount
+            </button>
+
+            <button class="quick-btn"
+                data-question="Which expenses are unpaid?">
+                🧾 Unpaid Expenses
+            </button>
+
+            <button class="quick-btn"
+                data-question="Show my payment history">
+                📅 Payment History
+            </button>
+
+            <button class="quick-btn"
+                data-question="Show my budget breakdown">
+                📈 Budget Breakdown
+            </button>
+        </div>
+
+    </main>
+
+    <div id="follow-up-questions" class="follow-up-questions"></div>
+
+    <div id="typing-indicator" class="typing-indicator" hidden>
+        Assistant is typing
+        <span>.</span><span>.</span><span>.</span>
+    </div>
+
+    <form id="chat-form" class="chat-input-area">
+        <input
+            type="text"
+            id="user-input"
+            placeholder="Ask me anything about your wedding..."
+            autocomplete="off"
+            required
+        >
+
+        <button type="submit" id="send-button">➤</button>
+    </form>
+
+    <footer class="chat-footer">
+        Your Smart Wedding Planning Assistant 💍
+    </footer>
+
+</div>
+
+<script src="chatbot.js"></script>
+
+</body>
+</html>
