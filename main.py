@@ -1,11 +1,21 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from typing import Optional
 
-app = FastAPI(title="Wedding Planning Assistant API")
 
-# CORS configuration
+# ============================================================
+# FASTAPI APPLICATION
+# ============================================================
+
+app = FastAPI(title="Smart Wedding Planning System API")
+
+
+# ============================================================
+# CORS CONFIGURATION
+# ============================================================
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -16,6 +26,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# ============================================================
+# MODULE 3 - BUDGET & EXPENSE MANAGEMENT
+# ============================================================
 
 
 # ---------------- BUDGET DATA ----------------
@@ -87,7 +102,9 @@ payment_db = [
 ]
 
 
-# ---------------- DATA APIS ----------------
+# ============================================================
+# MODULE 3 - BUDGET API ENDPOINTS
+# ============================================================
 
 @app.get("/budgets")
 def get_budgets():
@@ -106,19 +123,24 @@ def get_payments():
 
 @app.get("/expenses/{expense_id}/payments")
 def get_payment_history(expense_id: int):
+
     return [
         payment for payment in payment_db
         if payment["expense_id"] == expense_id
     ]
 
 
-# ---------------- CHATBOT REQUEST ----------------
+# ============================================================
+# MODULE 3 - CHATBOT REQUEST MODEL
+# ============================================================
 
 class ChatRequest(BaseModel):
     message: str
 
 
-# ---------------- CHATBOT API ----------------
+# ============================================================
+# MODULE 3 - WEDDING CHATBOT API
+# ============================================================
 
 @app.post("/chat")
 def wedding_chat(request: ChatRequest):
@@ -142,18 +164,29 @@ def wedding_chat(request: ChatRequest):
     )
 
     # Greeting
-    if message in ["hi", "hello", "hey", "good morning", "good evening"]:
+    if message in [
+        "hi",
+        "hello",
+        "hey",
+        "good morning",
+        "good evening"
+    ]:
+
         reply = (
             "Hello! Welcome to your Wedding Planning Assistant! 💍\n"
             "I can help you manage your budget, expenses and payments."
         )
 
-    # Payment history
-    elif "payment history" in message or "payment details" in message:
+    # Payment History
+    elif (
+        "payment history" in message
+        or "payment details" in message
+    ):
 
         details = []
 
         for payment in payment_db:
+
             expense = next(
                 (
                     item for item in expense_db
@@ -163,7 +196,9 @@ def wedding_chat(request: ChatRequest):
             )
 
             expense_name = (
-                expense["expense_name"] if expense else "Unknown Expense"
+                expense["expense_name"]
+                if expense
+                else "Unknown Expense"
             )
 
             details.append(
@@ -174,10 +209,11 @@ def wedding_chat(request: ChatRequest):
 
         reply = (
             "Your payment history:\n" + "\n".join(details)
-            if details else "No payment records are available."
+            if details
+            else "No payment records are available."
         )
 
-    # Partially paid expenses
+    # Partially Paid Expenses
     elif "partially paid" in message:
 
         items = [
@@ -193,10 +229,11 @@ def wedding_chat(request: ChatRequest):
                 f'₹{item["remaining_amount"]:,} remaining'
                 for item in items
             )
-            if items else "No partially paid expenses."
+            if items
+            else "No partially paid expenses."
         )
 
-    # Unpaid expenses
+    # Unpaid Expenses
     elif "unpaid" in message:
 
         items = [
@@ -207,14 +244,19 @@ def wedding_chat(request: ChatRequest):
         reply = (
             "Your unpaid expenses:\n" +
             "\n".join(
-                f'{item["expense_name"]}: ₹{item["total_amount"]:,}'
+                f'{item["expense_name"]}: '
+                f'₹{item["total_amount"]:,}'
                 for item in items
             )
-            if items else "You have no unpaid expenses."
+            if items
+            else "You have no unpaid expenses."
         )
 
-    # Category-wise budget
-    elif "breakdown" in message or "category" in message:
+    # Category-wise Budget
+    elif (
+        "breakdown" in message
+        or "category" in message
+    ):
 
         details = "\n".join(
             f'{item["category"]}: ₹{item["amount"]:,}'
@@ -226,33 +268,42 @@ def wedding_chat(request: ChatRequest):
             f"Total Budget: ₹{total_budget:,}"
         )
 
-    # Remaining amount
+    # Remaining Amount
     elif "remaining" in message:
 
         reply = (
-            f"Your total remaining payment is ₹{remaining_amount:,}."
+            f"Your total remaining payment is "
+            f"₹{remaining_amount:,}."
         )
 
-    # Paid amount
-    elif "paid" in message or "payment made" in message:
+    # Paid Amount
+    elif (
+        "paid" in message
+        or "payment made" in message
+    ):
 
         reply = f"You have paid ₹{total_paid:,} so far."
 
-    # Budget
-    elif "budget" in message or "total amount" in message:
+    # Total Budget
+    elif (
+        "budget" in message
+        or "total amount" in message
+    ):
 
         reply = (
-            f"Your total allocated wedding budget is ₹{total_budget:,}."
+            f"Your total allocated wedding budget "
+            f"is ₹{total_budget:,}."
         )
 
-    # Expense details
+    # Total Expenses
     elif "expense" in message:
 
         reply = (
-            f"Your total recorded expenses are ₹{total_expenses:,}."
+            f"Your total recorded expenses are "
+            f"₹{total_expenses:,}."
         )
 
-    # Suggestions
+    # Budget Suggestions
     elif (
         "suggestion" in message
         or "save" in message
@@ -266,10 +317,11 @@ def wedding_chat(request: ChatRequest):
             "3. Track every payment.\n"
             "4. Avoid unnecessary expenses.\n"
             "5. Keep an emergency reserve.\n\n"
-            f"Your current remaining payments are ₹{remaining_amount:,}."
+            f"Your current remaining payments are "
+            f"₹{remaining_amount:,}."
         )
 
-    # Help
+    # Default Help
     else:
 
         reply = (
@@ -285,3 +337,256 @@ def wedding_chat(request: ChatRequest):
         )
 
     return {"reply": reply}
+
+
+# ============================================================
+# MODULE 4 - ATTENDEES MANAGEMENT
+# SMART WEDDING PLANNING SYSTEM
+# ============================================================
+
+
+# ---------------- MODULE 4 IMPORTS ----------------
+
+from modules.attendees.attendees import (
+    create_wedding,
+    get_wedding
+)
+
+from modules.attendees.guest import (
+    add_guest,
+    get_guests
+)
+
+from modules.attendees.invitation import (
+    create_invitation,
+    get_all_invitations,
+    get_rsvp_summary
+)
+
+
+# ============================================================
+# MODULE 4 - REQUEST MODELS
+# ============================================================
+
+class WeddingCreate(BaseModel):
+
+    user_id: int
+    bride_name: str
+    groom_name: str
+    wedding_date: str
+    location: str
+    total_budget: float
+
+
+class GuestCreate(BaseModel):
+
+    user_id: int
+    wedding_id: int
+    name: str
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    category: str = "General"
+    food_preference: str = "Standard"
+
+
+class InvitationCreate(BaseModel):
+
+    user_id: int
+    wedding_id: int
+    guest_id: int
+
+
+# ============================================================
+# MODULE 4 - WEDDING PROFILE API
+# ============================================================
+
+# Create Wedding Profile
+
+@app.post("/attendees/wedding")
+def create_wedding_profile(data: WeddingCreate):
+
+    success, result = create_wedding(
+        data.user_id,
+        data.bride_name,
+        data.groom_name,
+        data.wedding_date,
+        data.location,
+        data.total_budget
+    )
+
+    if not success:
+
+        raise HTTPException(
+            status_code=400,
+            detail=result
+        )
+
+    return {
+        "success": True,
+        "message": "Wedding profile created successfully",
+        "data": result
+    }
+
+
+# View Wedding Profile
+
+@app.get("/attendees/wedding")
+def view_wedding_profile(user_id: int):
+
+    success, result = get_wedding(user_id)
+
+    if not success:
+
+        raise HTTPException(
+            status_code=404,
+            detail=result
+        )
+
+    return {
+        "success": True,
+        "data": result
+    }
+
+
+# ============================================================
+# MODULE 4 - GUEST MANAGEMENT API
+# ============================================================
+
+# Add Guest
+
+@app.post("/attendees/guests")
+def create_guest(data: GuestCreate):
+
+    success, result = add_guest(
+        data.user_id,
+        data.wedding_id,
+        data.name,
+        data.phone,
+        data.email,
+        data.category,
+        data.food_preference
+    )
+
+    if not success:
+
+        raise HTTPException(
+            status_code=400,
+            detail=result
+        )
+
+    return {
+        "success": True,
+        "message": "Guest added successfully",
+        "data": result
+    }
+
+
+# View All Guests
+
+@app.get("/attendees/guests")
+def view_guests(
+    user_id: int,
+    wedding_id: int
+):
+
+    success, result = get_guests(
+        user_id,
+        wedding_id
+    )
+
+    if not success:
+
+        raise HTTPException(
+            status_code=400,
+            detail=result
+        )
+
+    return {
+        "success": True,
+        "total_guests": len(result),
+        "data": result
+    }
+
+
+# ============================================================
+# MODULE 4 - INVITATION MANAGEMENT API
+# ============================================================
+
+# Create Invitation
+
+@app.post("/attendees/invitations")
+def add_invitation(data: InvitationCreate):
+
+    success, result = create_invitation(
+        data.user_id,
+        data.wedding_id,
+        data.guest_id
+    )
+
+    if not success:
+
+        raise HTTPException(
+            status_code=400,
+            detail=result
+        )
+
+    return {
+        "success": True,
+        "message": "Invitation created successfully",
+        "data": result
+    }
+
+
+# View Invitations and RSVP Summary
+
+@app.get("/attendees/invitations")
+def view_invitations(
+    user_id: int,
+    wedding_id: int
+):
+
+    success, invitations = get_all_invitations(
+        user_id,
+        wedding_id
+    )
+
+    if not success:
+
+        raise HTTPException(
+            status_code=400,
+            detail=invitations
+        )
+
+    summary_success, summary = get_rsvp_summary(
+        user_id,
+        wedding_id
+    )
+
+    if not summary_success:
+
+        raise HTTPException(
+            status_code=400,
+            detail=summary
+        )
+
+    return {
+        "success": True,
+        "invitations": invitations,
+        "rsvp_summary": summary
+    }
+
+
+# ============================================================
+# ROOT API
+# ============================================================
+
+@app.get("/")
+def home():
+
+    return {
+        "message": "Smart Wedding Planning System API is running",
+        "modules": [
+            "Module 3 - Budget and Expense Management",
+            "Module 4 - Attendees Management"
+        ]
+    }
