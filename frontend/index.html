@@ -1,102 +1,250 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wedding AI Assistant</title>
+
+    <title>Smart Wedding Planning Assistant</title>
+
     <link rel="stylesheet" href="chatbot.css">
+
 </head>
+
 <body>
 
-<div class="chat-container">
+    <div class="chatbot-container">
 
-    <header class="chat-header">
-        <div class="bot-profile">
-            <div class="bot-avatar">💍</div>
-            <div>
-                <h2>Wedding Assistant</h2>
-                <p><span class="online-dot">●</span> Online | Ready to help</p>
+        <!-- HEADER -->
+
+        <header class="chatbot-header">
+
+            <div class="header-left">
+
+                <div class="bot-avatar">
+                    💍
+                </div>
+
+                <div class="header-info">
+
+                    <h2>Wedding Assistant</h2>
+
+                    <p>
+                        <span class="online-indicator"></span>
+                        Your Smart Wedding Planner
+                    </p>
+
+                </div>
+
             </div>
-        </div>
 
-        <button id="clear-chat" class="clear-btn" title="Clear chat">
-            ↻
-        </button>
-    </header>
+            <div class="header-actions">
 
-    <main id="chat-messages" class="chat-messages">
+                <button
+                    type="button"
+                    id="clear-chat"
+                    class="clear-btn"
+                    title="Clear conversation">
 
-        <div class="welcome-message">
-            <h3>Welcome! 👋</h3>
-            <p>
-                I'm your Wedding Planning Assistant.
-                I can help you manage your wedding budget,
-                expenses and payments.
+                    Clear Chat
+
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- CHAT BODY -->
+
+        <main class="chatbot-body">
+
+            <!-- WELCOME MESSAGE -->
+
+            <section class="welcome-section">
+
+                <div class="welcome-icon">
+                    ✨
+                </div>
+
+                <h1>Welcome to Your Wedding Assistant!</h1>
+
+                <p>
+                    Planning your dream wedding is easier with us.
+                    Ask questions and manage your wedding activities
+                    through one smart assistant.
+                </p>
+
+            </section>
+
+
+            <!-- MODULE SHORTCUTS -->
+
+            <section class="module-section">
+
+                <h3>What would you like to manage?</h3>
+
+                <div class="quick-questions">
+
+                    <button
+                        type="button"
+                        class="quick-btn"
+                        data-question="Show my wedding profile details">
+
+                        <span>👰</span>
+                        <strong>Wedding Profile</strong>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="quick-btn"
+                        data-question="Show my venue and vendor details">
+
+                        <span>🏛️</span>
+                        <strong>Venue & Vendors</strong>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="quick-btn"
+                        data-question="Give me my budget summary">
+
+                        <span>💰</span>
+                        <strong>Budget & Expenses</strong>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="quick-btn"
+                        data-question="Show my guest list and invitation status">
+
+                        <span>👥</span>
+                        <strong>Guests & Invitations</strong>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="quick-btn"
+                        data-question="Show my event schedule and pending tasks">
+
+                        <span>📅</span>
+                        <strong>Events & Tasks</strong>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="quick-btn"
+                        data-question="Give me an overall wedding summary">
+
+                        <span>📊</span>
+                        <strong>Wedding Summary</strong>
+
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- CHAT MESSAGES -->
+
+            <section
+                id="chat-messages"
+                class="chat-messages"
+                aria-live="polite">
+
+                <div class="bot-message">
+
+                    <div>
+                        Hello! 👋 I'm your Smart Wedding Planning
+                        Assistant. How can I help you today?
+                    </div>
+
+                    <span class="message-time"></span>
+
+                </div>
+
+            </section>
+
+
+            <!-- TYPING INDICATOR -->
+
+            <div
+                id="typing-indicator"
+                class="typing-indicator"
+                hidden>
+
+                <span></span>
+                <span></span>
+                <span></span>
+
+                <small>Assistant is typing...</small>
+
+            </div>
+
+
+            <!-- FOLLOW-UP QUESTIONS -->
+
+            <div
+                id="follow-up-questions"
+                class="follow-up-questions">
+
+            </div>
+
+        </main>
+
+
+        <!-- CHAT INPUT -->
+
+        <footer class="chatbot-footer">
+
+            <form id="chat-form" class="chat-input-form">
+
+                <input
+                    type="text"
+                    id="user-input"
+                    name="message"
+                    placeholder="Ask anything about your wedding..."
+                    autocomplete="off"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    id="send-button"
+                    class="send-btn">
+
+                    Send ➤
+
+                </button>
+
+            </form>
+
+            <p class="footer-note">
+                Smart Wedding Planning System | Your wedding,
+                organized beautifully. 💍
             </p>
-            <p>What would you like to know?</p>
-        </div>
 
-        <div class="quick-questions">
-            <button class="quick-btn"
-                data-question="What is my total budget?">
-                💰 Total Budget
-            </button>
+        </footer>
 
-            <button class="quick-btn"
-                data-question="How much have I paid?">
-                💳 Paid Amount
-            </button>
-
-            <button class="quick-btn"
-                data-question="What is my remaining amount?">
-                📊 Remaining Amount
-            </button>
-
-            <button class="quick-btn"
-                data-question="Which expenses are unpaid?">
-                🧾 Unpaid Expenses
-            </button>
-
-            <button class="quick-btn"
-                data-question="Show my payment history">
-                📅 Payment History
-            </button>
-
-            <button class="quick-btn"
-                data-question="Show my budget breakdown">
-                📈 Budget Breakdown
-            </button>
-        </div>
-
-    </main>
-
-    <div id="follow-up-questions" class="follow-up-questions"></div>
-
-    <div id="typing-indicator" class="typing-indicator" hidden>
-        Assistant is typing
-        <span>.</span><span>.</span><span>.</span>
     </div>
 
-    <form id="chat-form" class="chat-input-area">
-        <input
-            type="text"
-            id="user-input"
-            placeholder="Ask me anything about your wedding..."
-            autocomplete="off"
-            required
-        >
 
-        <button type="submit" id="send-button">➤</button>
-    </form>
+    <!-- JAVASCRIPT -->
 
-    <footer class="chat-footer">
-        Your Smart Wedding Planning Assistant 💍
-    </footer>
-
-</div>
-
-<script src="chatbot.js"></script>
+    <script src="chatbot.js"></script>
 
 </body>
+
 </html>
