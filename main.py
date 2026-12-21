@@ -3,7 +3,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
-
+from modules.ui.theme import apply_wedding_theme
 
 # ============================================================
 # FASTAPI APPLICATION
@@ -590,3 +590,5 @@ def home():
             "Module 4 - Attendees Management"
         ]
     }
+
+apply_wedding_theme()

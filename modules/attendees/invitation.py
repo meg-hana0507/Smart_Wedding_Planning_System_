@@ -1,292 +1,338 @@
+
 from datetime import date
 
-from database.initialize_db import SessionLocal
-from database.models import Invitation, Guest, WeddingProfile
+import streamlit as st
+import pandas as pd
+
+from database.database import SessionLocal
+from database.models import Guest, Invitation, WeddingProfile
+from modules.attendees.guest import get_guests
 
 
-INVITATION_STATUSES = ["Not Sent", "Sent"]
+INVITATION_STATUSES = [
+    "Not Sent", "Sent", "Delivered"
+]
 
-RSVP_STATUSES = ["Pending", "Accepted", "Declined"]
-
- 
-# --------------------------------------------------
-# HELPER FUNCTIONS
-# --------------------------------------------------
-
-def _get_owned_guest(db, user_id, wedding_id, guest_id):
-    """Verify that the guest belongs to the user's wedding."""
-
-    return (
-        db.query(Guest)
-        .join(WeddingProfile, Guest.wedding_id == WeddingProfile.id)
-        .filter(
-            Guest.id == guest_id,
-            Guest.wedding_id == wedding_id,
-            WeddingProfile.user_id == user_id
-        )
-        .first()
-    )
+RSVP_STATUSES = [
+    "Pending", "Accepted", "Declined"
+]
 
 
-def _invitation_to_dict(invitation):
-    return {
-        "id": invitation.id,
-        "guest_id": invitation.guest_id,
-        "invitation_status": invitation.invitation_status,
-        "rsvp_status": invitation.rsvp_status,
-        "response_date": invitation.response_date
-    }
+def _check_wedding(db, user_id, wedding_id):
+
+    return db.query(WeddingProfile).filter_by(
+        id=wedding_id,
+        user_id=user_id
+    ).first()
 
 
-# --------------------------------------------------
-# 1. CREATE INVITATION RECORD
-# --------------------------------------------------
-
-def create_invitation(user_id, wedding_id, guest_id):
+def create_invitation(user_id, wedding_id, guest_id,
+                      invitation_status="Not Sent"):
 
     db = SessionLocal()
 
     try:
-        guest = _get_owned_guest(
-            db, user_id, wedding_id, guest_id
-        )
+
+        if not _check_wedding(db, user_id, wedding_id):
+            return False, "Wedding not found."
+
+        guest = db.query(Guest).filter_by(
+            id=guest_id,
+            wedding_id=wedding_id
+        ).first()
 
         if not guest:
-            return False, "Guest not found or access denied"
+            return False, "Guest not found."
 
         existing = db.query(Invitation).filter_by(
             guest_id=guest_id
         ).first()
 
         if existing:
-            return False, "An invitation already exists for this guest"
+            return False, "Invitation already exists."
 
         invitation = Invitation(
             guest_id=guest_id,
-            invitation_status="Not Sent",
+            invitation_status=invitation_status,
             rsvp_status="Pending"
         )
 
         db.add(invitation)
         db.commit()
-        db.refresh(invitation)
 
-        return True, {
-            "message": "Invitation record created successfully",
-            "invitation": _invitation_to_dict(invitation)
-        }
+        return True, "Invitation created successfully."
 
-    except Exception:
+    except Exception as e:
         db.rollback()
-        return False, "Unable to create invitation"
+        return False, str(e)
 
     finally:
         db.close()
 
 
-# --------------------------------------------------
-# 2. UPDATE INVITATION STATUS
-# --------------------------------------------------
-
-def update_invitation_status(
-    user_id, wedding_id, guest_id, status
-):
-
-    if status not in INVITATION_STATUSES:
-        return False, "Invalid invitation status"
+def get_invitations(user_id, wedding_id):
 
     db = SessionLocal()
 
     try:
-        guest = _get_owned_guest(
-            db, user_id, wedding_id, guest_id
-        )
 
-        if not guest:
-            return False, "Guest not found or access denied"
+        if not _check_wedding(db, user_id, wedding_id):
+            return False, "Wedding not found."
 
-        invitation = db.query(Invitation).filter_by(
-            guest_id=guest_id
+        records = db.query(
+            Invitation, Guest
+        ).join(
+            Guest, Invitation.guest_id == Guest.id
+        ).filter(
+            Guest.wedding_id == wedding_id
+        ).all()
+
+        result = []
+
+        for invitation, guest in records:
+
+            result.append({
+                "id": invitation.id,
+                "guest_id": guest.id,
+                "guest_name": guest.name,
+                "invitation_status": invitation.invitation_status,
+                "rsvp_status": invitation.rsvp_status,
+                "response_date": invitation.response_date
+            })
+
+        return True, result
+
+    except Exception as e:
+        return False, str(e)
+
+    finally:
+        db.close()
+
+
+def update_invitation(user_id, wedding_id, invitation_id,
+                      invitation_status=None,
+                      rsvp_status=None):
+
+    db = SessionLocal()
+
+    try:
+
+        if not _check_wedding(db, user_id, wedding_id):
+            return False, "Wedding not found."
+
+        invitation = db.query(Invitation).join(
+            Guest, Invitation.guest_id == Guest.id
+        ).filter(
+            Invitation.id == invitation_id,
+            Guest.wedding_id == wedding_id
         ).first()
 
         if not invitation:
-            return False, "Invitation record not found"
+            return False, "Invitation not found."
 
-        invitation.invitation_status = status
+        if invitation_status is not None:
+            if invitation_status not in INVITATION_STATUSES:
+                return False, "Invalid invitation status."
+            invitation.invitation_status = invitation_status
+
+        if rsvp_status is not None:
+            if rsvp_status not in RSVP_STATUSES:
+                return False, "Invalid RSVP status."
+
+            invitation.rsvp_status = rsvp_status
+
+            invitation.response_date = (
+                date.today()
+                if rsvp_status != "Pending"
+                else None
+            )
 
         db.commit()
 
-        return True, f"Invitation status updated to {status}"
+        return True, "Invitation updated successfully."
 
-    except Exception:
+    except Exception as e:
         db.rollback()
-        return False, "Unable to update invitation status"
+        return False, str(e)
 
     finally:
         db.close()
 
 
-# --------------------------------------------------
-# 3. UPDATE RSVP RESPONSE
-# --------------------------------------------------
-
-def update_rsvp_status(
-    user_id, wedding_id, guest_id, status
-):
-
-    if status not in RSVP_STATUSES:
-        return False, "Invalid RSVP status"
+def delete_invitation(user_id, wedding_id, invitation_id):
 
     db = SessionLocal()
 
     try:
-        guest = _get_owned_guest(
-            db, user_id, wedding_id, guest_id
-        )
 
-        if not guest:
-            return False, "Guest not found or access denied"
+        if not _check_wedding(db, user_id, wedding_id):
+            return False, "Wedding not found."
 
-        invitation = db.query(Invitation).filter_by(
-            guest_id=guest_id
+        invitation = db.query(Invitation).join(
+            Guest, Invitation.guest_id == Guest.id
+        ).filter(
+            Invitation.id == invitation_id,
+            Guest.wedding_id == wedding_id
         ).first()
 
         if not invitation:
-            return False, "Invitation record not found"
+            return False, "Invitation not found."
 
-        invitation.rsvp_status = status
-
-        if status in ["Accepted", "Declined"]:
-            invitation.response_date = date.today()
-        else:
-            invitation.response_date = None
-
+        db.delete(invitation)
         db.commit()
 
-        return True, f"RSVP updated to {status}"
+        return True, "Invitation deleted successfully."
 
-    except Exception:
+    except Exception as e:
         db.rollback()
-        return False, "Unable to update RSVP"
+        return False, str(e)
 
     finally:
         db.close()
 
 
-# --------------------------------------------------
-# 4. VIEW ONE GUEST'S INVITATION
-# --------------------------------------------------
+def render_invitation_management(user_id, wedding_id):
 
-def get_invitation(user_id, wedding_id, guest_id):
+    st.subheader("💌 Invitation Management")
 
-    db = SessionLocal()
+    success, guests = get_guests(user_id, wedding_id)
 
-    try:
-        guest = _get_owned_guest(
-            db, user_id, wedding_id, guest_id
+    if not success:
+        st.error(guests)
+        return
+
+    if not guests:
+        st.info("Add guests before creating invitations.")
+        return
+
+    guest_options = {
+        f'{g["name"]} (ID: {g["id"]})': g["id"]
+        for g in guests
+    }
+
+    with st.form("create_invitation_form"):
+
+        selected_guest = st.selectbox(
+            "Select Guest",
+            list(guest_options.keys())
         )
 
-        if not guest:
-            return False, "Guest not found or access denied"
-
-        invitation = db.query(Invitation).filter_by(
-            guest_id=guest_id
-        ).first()
-
-        if not invitation:
-            return False, "Invitation not found"
-
-        return True, _invitation_to_dict(invitation)
-
-    finally:
-        db.close()
-
-
-# --------------------------------------------------
-# 5. VIEW ALL WEDDING INVITATIONS
-# --------------------------------------------------
-
-def get_all_invitations(user_id, wedding_id):
-
-    db = SessionLocal()
-
-    try:
-        wedding = db.query(WeddingProfile).filter_by(
-            id=wedding_id,
-            user_id=user_id
-        ).first()
-
-        if not wedding:
-            return False, "Wedding not found or access denied"
-
-        invitations = (
-            db.query(Invitation)
-            .join(Guest, Invitation.guest_id == Guest.id)
-            .filter(Guest.wedding_id == wedding_id)
-            .order_by(Invitation.id)
-            .all()
+        status = st.selectbox(
+            "Invitation Status",
+            INVITATION_STATUSES
         )
 
-        return True, [
-            _invitation_to_dict(invitation)
-            for invitation in invitations
-        ]
+        submit = st.form_submit_button("Create Invitation")
 
-    finally:
-        db.close()
+        if submit:
 
+            success, message = create_invitation(
+                user_id,
+                wedding_id,
+                guest_options[selected_guest],
+                status
+            )
 
-# --------------------------------------------------
-# 6. RSVP STATISTICS
-# --------------------------------------------------
+            if success:
+                st.success(message)
+                st.rerun()
+            else:
+                st.error(message)
 
-def get_rsvp_summary(user_id, wedding_id):
+    st.divider()
 
-    db = SessionLocal()
+    success, invitations = get_invitations(
+        user_id, wedding_id
+    )
 
-    try:
-        wedding = db.query(WeddingProfile).filter_by(
-            id=wedding_id,
-            user_id=user_id
-        ).first()
+    if not success:
+        st.error(invitations)
+        return
 
-        if not wedding:
-            return False, "Wedding not found or access denied"
+    if not invitations:
+        st.info("No invitations created yet.")
+        return
 
-        invitations = (
-            db.query(Invitation)
-            .join(Guest, Invitation.guest_id == Guest.id)
-            .filter(Guest.wedding_id == wedding_id)
-            .all()
+    st.dataframe(
+        pd.DataFrame(invitations),
+        use_container_width=True,
+        hide_index=True
+    )
+
+    options = {
+        f'{i["guest_name"]} (ID: {i["id"]})': i
+        for i in invitations
+    }
+
+    selected = st.selectbox(
+        "Select Invitation to Update",
+        list(options.keys())
+    )
+
+    invitation = options[selected]
+
+    with st.form("update_invitation_form"):
+
+        status = st.selectbox(
+            "Invitation Status",
+            INVITATION_STATUSES,
+            index=INVITATION_STATUSES.index(
+                invitation["invitation_status"]
+            )
         )
 
-        summary = {
-            "total_invitations": len(invitations),
-            "accepted": 0,
-            "declined": 0,
-            "pending": 0,
-            "sent": 0,
-            "not_sent": 0
-        }
+        rsvp = st.selectbox(
+            "RSVP Status",
+            RSVP_STATUSES,
+            index=RSVP_STATUSES.index(
+                invitation["rsvp_status"]
+            )
+        )
 
-        for invitation in invitations:
+        update = st.form_submit_button("Update Invitation")
 
-            if invitation.rsvp_status == "Accepted":
-                summary["accepted"] += 1
+        if update:
 
-            elif invitation.rsvp_status == "Declined":
-                summary["declined"] += 1
+            success, message = update_invitation(
+                user_id,
+                wedding_id,
+                invitation["id"],
+                status,
+                rsvp
+            )
 
-            elif invitation.rsvp_status == "Pending":
-                summary["pending"] += 1
+            if success:
+                st.success(message)
+                st.rerun()
+            else:
+                st.error(message)
 
-            if invitation.invitation_status == "Sent":
-                summary["sent"] += 1
+    st.divider()
 
-            elif invitation.invitation_status == "Not Sent":
-                summary["not_sent"] += 1
+    accepted = sum(
+        i["rsvp_status"] == "Accepted"
+        for i in invitations
+    )
 
-        return True, summary
+    declined = sum(
+        i["rsvp_status"] == "Declined"
+        for i in invitations
+    )
 
-    finally:
-        db.close()
+    pending = sum(
+        i["rsvp_status"] == "Pending"
+        for i in invitations
+    )
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("Accepted", accepted)
+    col2.metric("Declined", declined)
+    col3.metric("Pending", pending)
+
+    st.bar_chart(
+        pd.DataFrame(
+            {"Guests": [accepted, declined, pending]},
+            index=["Accepted", "Declined", "Pending"]
+        )
+    )
