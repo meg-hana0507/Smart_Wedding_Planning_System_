@@ -1,7 +1,7 @@
 from database.database import engine
 from database.base import Base
 
-
+from database.database import SessionLocal
 def initialize_database():
     import database.models
 
