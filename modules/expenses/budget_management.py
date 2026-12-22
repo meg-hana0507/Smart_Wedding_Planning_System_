@@ -21,11 +21,13 @@ from services.budget_management_services import (
 
 def show_budget_management(wedding_id: int):
 
-    st.title("💰 Budget & Expense Management")
-    st.caption(
-        "Plan your wedding budget, manage expenses "
-        "and monitor your spending."
-    )
+    st.markdown("""
+        <div class="module-hero">
+            <div class="module-hero-label">FINANCIAL CLARITY &amp; CONTROL</div>
+            <h1>Budget &amp; Expense Management</h1>
+            <p>Plan your wedding budget, allocate categories, and monitor your spending effortlessly.</p>
+        </div>
+    """, unsafe_allow_html=True)
 
     db = SessionLocal()
 

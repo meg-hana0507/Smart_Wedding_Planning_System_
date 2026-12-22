@@ -17,38 +17,11 @@ from backend.chatbot.chatbot_service import process_chat_message
 def render_wedding_profile():
 
     st.markdown("""
-    <style>
-    .wedding-header {
-        padding: 15px 0 20px 0;
-    }
-
-    .wedding-header h1 {
-        color: #fff8ec;
-        font-family: Georgia, serif;
-        font-size: 42px;
-    }
-
-    .wedding-header p {
-        color: #f4e7d4;
-        font-size: 15px;
-    }
-
-    .assistant-card {
-        background: #fffaf0;
-        border: 1px solid #d8bd91;
-        border-radius: 14px;
-        padding: 18px;
-        margin-bottom: 15px;
-    }
-
-    </style>
-    """, unsafe_allow_html=True)
-
-    st.markdown("""
-    <div class="wedding-header">
-        <h1>Wedding Profile</h1>
-        <p>Manage your couple details and special day information.</p>
-    </div>
+        <div class="profile-hero">
+            <div class="profile-hero-label">YOUR LOVE STORY</div>
+            <h1>Wedding Profile</h1>
+            <p>All the beautiful details of your special celebration, in one place.</p>
+        </div>
     """, unsafe_allow_html=True)
 
     # =====================================================
@@ -200,52 +173,40 @@ def render_wedding_profile():
 
         if saved_profile:
 
-            st.divider()
-            st.subheader("✨ Wedding Profile Overview")
-
-            safe_bride = escape(saved_profile.bride_name or "")
-            safe_groom = escape(saved_profile.groom_name or "")
-            safe_location = escape(saved_profile.location or "")
+            safe_bride = escape(saved_profile.bride_name or "Bride")
+            safe_groom = escape(saved_profile.groom_name or "Groom")
+            safe_location = escape(saved_profile.location or "Location not added")
+            date_str = (
+                saved_profile.wedding_date.strftime("%d %B %Y")
+                if saved_profile.wedding_date
+                else "Not added"
+            )
 
             st.markdown(f"""
-            <div style="
-                background:#fffaf0;
-                padding:25px;
-                border-radius:15px;
-                border:1px solid #d8c19e;
-                text-align:center;">
-
-                <div style="font-size:36px;">💍</div>
-
-                <h2 style="
-                    color:#72513c;
-                    font-family:Georgia,serif;">
-                    {safe_bride} &amp; {safe_groom}
-                </h2>
-
-                <p style="color:#79695d;">
-                    📍 {safe_location}
-                </p>
-
-            </div>
+                <div class="profile-summary-card">
+                    <div class="profile-summary-label">YOUR SPECIAL DAY</div>
+                    <div class="profile-summary-names">
+                        {safe_bride} <span>&amp;</span> {safe_groom}
+                    </div>
+                    <div class="profile-summary-location">
+                        ♡ &nbsp; {safe_location}
+                    </div>
+                    <div class="profile-summary-details">
+                        <div>
+                            <small>WEDDING DATE</small>
+                            <strong>{date_str}</strong>
+                        </div>
+                        <div>
+                            <small>TOTAL BUDGET</small>
+                            <strong>₹{saved_profile.total_budget or 0:,.0f}</strong>
+                        </div>
+                        <div>
+                            <small>PROFILE ID</small>
+                            <strong>#{saved_profile.id}</strong>
+                        </div>
+                    </div>
+                </div>
             """, unsafe_allow_html=True)
-
-            col1, col2, col3 = st.columns(3)
-
-            col1.metric(
-                "📅 Wedding Date",
-                saved_profile.wedding_date.strftime("%d %b %Y")
-            )
-
-            col2.metric(
-                "💰 Total Budget",
-                f"₹{saved_profile.total_budget:,.0f}"
-            )
-
-            col3.metric(
-                "🆔 Profile ID",
-                saved_profile.id
-            )
 
         else:
 
@@ -261,8 +222,8 @@ def render_wedding_profile():
 
         st.markdown("""
         <div class="assistant-card">
-            <h3 style="color:#72513c;">💍 Wedding Assistant</h3>
-            <p style="color:#79695d;">
+            <h3>💍 Wedding Assistant</h3>
+            <p>
                 Hello! I'm your Smart Wedding Planning Assistant.
                 Ask me anything about your wedding.
             </p>

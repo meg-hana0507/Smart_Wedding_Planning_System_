@@ -265,12 +265,12 @@ def render_event_management(user_id, wedding_id):
 
         start = st.time_input(
             "Start Time",
-            value=event["start_time"]
+            value=event["start_time"] or time(9, 0)
         )
 
         end = st.time_input(
             "End Time",
-            value=event["end_time"]
+            value=event["end_time"] or time(12, 0)
         )
 
         location = st.text_input(

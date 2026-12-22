@@ -5,69 +5,6 @@ import streamlit as st
 def render_admin_page():
 
     # =====================================================
-    # 1. CUSTOM CSS
-    # =====================================================
-
-    st.markdown("""
-    <style>
-    .admin-header {
-        background: linear-gradient(135deg, #fffaf0, #f4e8d5);
-        border: 1px solid #d8bd91;
-        border-radius: 16px;
-        padding: 35px;
-        text-align: center;
-        margin-bottom: 25px;
-    }
-
-    .admin-header h1 {
-        color: #594333;
-        font-family: Georgia, serif;
-        font-size: 36px;
-    }
-
-    .admin-header p {
-        color: #806b58;
-        font-size: 15px;
-    }
-
-    .admin-stat {
-        background: #fffaf0;
-        border: 1px solid #d8bd91;
-        border-radius: 12px;
-        padding: 20px;
-        text-align: center;
-        min-height: 120px;
-    }
-
-    .admin-stat h2 {
-        color: #9b7848;
-        font-size: 30px;
-        margin-bottom: 5px;
-    }
-
-    .admin-stat p {
-        color: #806b58;
-        font-size: 14px;
-    }
-
-    div.stButton > button {
-        width: 100%;
-        min-height: 45px;
-        background: #b79560;
-        color: white;
-        border: 1px solid #d8bd91;
-        border-radius: 8px;
-        font-weight: 600;
-    }
-
-    div.stButton > button:hover {
-        background: #8f7048;
-        color: white;
-    }
-    </style>
-    """, unsafe_allow_html=True)
-
-    # =====================================================
     # 2. ADMIN HEADER
     # =====================================================
 
@@ -75,23 +12,14 @@ def render_admin_page():
         "user_name", "Administrator"
     )
 
-    st.html(f"""
+    st.markdown(f"""
     <div class="admin-header">
-        <div style="font-size:48px;">👑</div>
-
+        <div style="font-size:2.6rem;">👑</div>
         <h1>Welcome, {admin_name}!</h1>
-
-        <p>
-            Smart Wedding Planning System |
-            Administrator Portal
-        </p>
-
-        <p>
-            Manage your wedding planning application
-            from one central place.
-        </p>
+        <p>Smart Wedding Planning System · Administrator Portal</p>
+        <p>Manage your wedding planning application from one central place.</p>
     </div>
-    """)
+    """, unsafe_allow_html=True)
 
     # =====================================================
     # 3. ADMIN STATISTICS

@@ -4,94 +4,31 @@ import streamlit as st
 
 def render_admin_login():
 
-    # =====================================================
-    # 1. CUSTOM CSS
-    # =====================================================
-
     st.markdown("""
-    <style>
-    .auth-card {
-        background: #fffaf0;
-        border: 1px solid #d8bd91;
-        border-radius: 16px;
-        padding: 30px;
-        color: #49372e;
-        text-align: center;
-    }
-
-    .auth-title {
-        font: 34px Georgia, serif;
-        color: #594333;
-    }
-
-    .auth-subtitle {
-        color: #806b58;
-        font-size: 14px;
-    }
-
-    div[data-testid="stForm"] {
-        background: #fffaf0;
-        border: 1px solid #d8bd91;
-        border-radius: 14px;
-        padding: 25px;
-    }
-
-    div[data-testid="stForm"] label,
-    div[data-testid="stForm"] label p {
-        color: #49372e !important;
-    }
-
-    div[data-testid="stForm"] input {
-        background: white !important;
-        color: #33251d !important;
-        -webkit-text-fill-color: #33251d !important;
-        border: 1px solid #b79560 !important;
-    }
-
-    div[data-testid="stForm"] input::placeholder {
-        color: #756454 !important;
-        -webkit-text-fill-color: #756454 !important;
-        opacity: 1 !important;
-    }
-
-    div.stButton > button {
-        width: 100%;
-        min-height: 43px;
-        background: #b79560;
-        color: white;
-        border: 1px solid #d8bd91;
-        border-radius: 8px;
-        font-weight: 600;
-    }
-
-    div.stButton > button:hover {
-        background: #8f7048;
-        color: white;
-    }
-    </style>
+        <div class="auth-heading">
+            <div class="auth-kicker">ADMINISTRATION PORTAL</div>
+            <h1>Administrator Sign In</h1>
+            <p>Access full wedding planning coordination and system oversight.</p>
+        </div>
     """, unsafe_allow_html=True)
 
     # =====================================================
     # 2. LOGIN CARD
     # =====================================================
 
-    left, center, right = st.columns([1, 1.5, 1])
+    left, center, right = st.columns([1, 1.4, 1])
 
     with center:
 
-        st.html("""
+        st.markdown("""
         <div class="auth-card">
-            <div style="font-size:42px;">👑</div>
-
-            <div class="auth-title">
-                Admin Login
-            </div>
-
+            <div style="font-size:2.1rem;">👑</div>
+            <div class="auth-title">Admin Login</div>
             <p class="auth-subtitle">
                 Sign in to manage the wedding planning system.
             </p>
         </div>
-        """)
+        """, unsafe_allow_html=True)
 
         # =================================================
         # 3. LOGIN FORM

@@ -64,94 +64,30 @@ def verify_password(password, stored_hash):
 def render_user_login():
 
     st.markdown("""
-    <style>
-
-    .login-card {
-        background: #fffaf0;
-        border: 1px solid #d8bd91;
-        border-radius: 16px;
-        padding: 30px;
-        text-align: center;
-        margin-bottom: 15px;
-    }
-
-    .login-title {
-        font: 34px Georgia, serif;
-        color: #594333;
-    }
-
-    .login-subtitle {
-        color: #806b58;
-        font-size: 14px;
-    }
-
-    div[data-testid="stForm"] {
-        background: #fffaf0;
-        border: 1px solid #d8bd91;
-        border-radius: 14px;
-        padding: 25px;
-    }
-
-    div[data-testid="stForm"] label,
-    div[data-testid="stForm"] label p {
-        color: #49372e !important;
-    }
-
-    div[data-testid="stForm"] input {
-        background: white !important;
-        color: #33251d !important;
-        -webkit-text-fill-color: #33251d !important;
-        border: 1px solid #b79560 !important;
-    }
-
-    div[data-testid="stForm"] input::placeholder {
-        color: #756454 !important;
-        -webkit-text-fill-color: #756454 !important;
-        opacity: 1 !important;
-    }
-
-    div.stButton > button {
-        width: 100%;
-        min-height: 43px;
-        background: #b79560;
-        color: white;
-        border: 1px solid #d8bd91;
-        border-radius: 8px;
-        font-weight: 600;
-    }
-
-    div.stButton > button:hover {
-        background: #8f7048;
-        color: white;
-    }
-
-    </style>
+        <div class="auth-heading">
+            <div class="auth-kicker">A MORE BEAUTIFUL WAY TO BEGIN</div>
+            <h1>Welcome Back</h1>
+            <p>Sign in to continue organizing your wedding journey.</p>
+        </div>
     """, unsafe_allow_html=True)
-
 
     # =====================================================
     # 4. LOGIN LAYOUT
     # =====================================================
 
-    left, center, right = st.columns([1, 1.5, 1])
+    left, center, right = st.columns([1, 1.4, 1])
 
     with center:
 
-        st.html("""
+        st.markdown("""
         <div class="login-card">
-
-            <div style="font-size:42px;">💍</div>
-
-            <div class="login-title">
-                User Login
-            </div>
-
+            <div style="font-size:2.1rem;">💍</div>
+            <div class="login-title">User Login</div>
             <p class="login-subtitle">
                 Welcome back! Sign in to manage your wedding plans.
             </p>
-
         </div>
-        """)
+        """, unsafe_allow_html=True)
 
 
         # =================================================

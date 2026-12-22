@@ -283,18 +283,28 @@ if selected_module in [
     db = SessionLocal()
 
     try:
+        current_role = st.session_state.get("user_role")
+        current_user_id = st.session_state.get("user_id")
 
-        weddings = db.query(WeddingProfile).order_by(
-            WeddingProfile.id
-        ).all()
+        if current_role == "user" and current_user_id:
+            weddings = (
+                db.query(WeddingProfile)
+                .filter(WeddingProfile.user_id == current_user_id)
+                .order_by(WeddingProfile.id)
+                .all()
+            )
+        else:
+            weddings = db.query(WeddingProfile).order_by(
+                WeddingProfile.id
+            ).all()
 
         if not weddings:
 
-            st.warning("No wedding profiles found.")
+            st.warning("No wedding profile found for your account yet.")
 
             st.info(
-                "Create a wedding profile before accessing "
-                "this module."
+                "Please open **Wedding Profile** in the sidebar to create "
+                "your wedding profile first."
             )
 
             st.stop()
@@ -359,8 +369,6 @@ elif selected_module == "Venue & Vendors":
 
 elif selected_module == "Budget & Expenses":
 
-    st.title("💰 Budget & Expense Management")
-
     if wedding_id is not None:
 
         show_budget_management(wedding_id)
@@ -372,7 +380,13 @@ elif selected_module == "Budget & Expenses":
 
 elif selected_module == "Guests & Invitations":
 
-    st.title("💌 Guests & Invitations")
+    st.markdown("""
+        <div class="module-hero">
+            <div class="module-hero-label">CELEBRATE TOGETHER</div>
+            <h1>Guests &amp; Invitations</h1>
+            <p>Maintain your guest directory, dietary preferences, and real-time RSVP responses.</p>
+        </div>
+    """, unsafe_allow_html=True)
 
     if wedding_id is not None and user_id is not None:
 
@@ -406,7 +420,13 @@ elif selected_module == "Guests & Invitations":
 
 elif selected_module == "Events & Tasks":
 
-    st.title("📅 Events & Tasks Management")
+    st.markdown("""
+        <div class="module-hero">
+            <div class="module-hero-label">TIMELINE &amp; CHECKLIST</div>
+            <h1>Events &amp; Tasks Management</h1>
+            <p>Schedule your wedding ceremonies and coordinate every preparation milestone.</p>
+        </div>
+    """, unsafe_allow_html=True)
 
     if wedding_id is not None and user_id is not None:
 
@@ -440,13 +460,13 @@ elif selected_module == "Events & Tasks":
 
 elif selected_module == "Database Explorer":
 
-    st.title("🗄️ Database Explorer")
-
-    st.caption(
-        "Explore and monitor your wedding planning database."
-    )
-
-    st.divider()
+    st.markdown("""
+        <div class="module-hero">
+            <div class="module-hero-label">SYSTEM INSIGHTS &amp; DATA</div>
+            <h1>Database Explorer</h1>
+            <p>Explore live SQLite tables, inspect schemas, export CSVs, and view planning analytics.</p>
+        </div>
+    """, unsafe_allow_html=True)
 
     inspector = inspect(engine)
 

@@ -9,8 +9,13 @@ from database.models import Venue, Vendor, VendorBooking, WeddingProfile
 
 def render_venue_vendors():
 
-    st.title("🏛️ Venue & Vendor Management")
-    st.caption("Manage wedding venues, service providers and vendor bookings.")
+    st.markdown("""
+        <div class="venue-hero">
+            <div class="venue-hero-label">FIND YOUR PERFECT PLACE</div>
+            <h1>Venue &amp; Vendor Management</h1>
+            <p>Discover, organize, and manage wedding venues, service providers, and bookings.</p>
+        </div>
+    """, unsafe_allow_html=True)
 
     db = SessionLocal()
 

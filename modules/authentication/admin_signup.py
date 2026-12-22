@@ -4,92 +4,32 @@ import streamlit as st
 
 def render_admin_signup():
 
-    # =====================================================
-    # 1. CUSTOM CSS
-    # =====================================================
-
     st.markdown("""
-    <style>
-    .signup-card {
-        background: #fffaf0;
-        border: 1px solid #d8bd91;
-        border-radius: 15px;
-        padding: 25px;
-        text-align: center;
-        margin-bottom: 15px;
-    }
-
-    .signup-card h2 {
-        color: #594333;
-        font-family: Georgia, serif;
-    }
-
-    .signup-card p {
-        color: #806b58;
-    }
-
-    div[data-testid="stForm"] {
-        background: #fffaf0;
-        border: 1px solid #d8bd91;
-        border-radius: 15px;
-        padding: 25px;
-    }
-
-    div[data-testid="stForm"] label,
-    div[data-testid="stForm"] label p {
-        color: #49372e !important;
-    }
-
-    div[data-testid="stForm"] input {
-        background: white !important;
-        color: #33251d !important;
-        -webkit-text-fill-color: #33251d !important;
-        border: 1px solid #b79560 !important;
-    }
-
-    div[data-testid="stForm"] input::placeholder {
-        color: #756454 !important;
-        -webkit-text-fill-color: #756454 !important;
-        opacity: 1 !important;
-    }
-
-    div.stButton > button {
-        width: 100%;
-        min-height: 43px;
-        background: #b79560;
-        color: white;
-        border: 1px solid #d8bd91;
-        border-radius: 8px;
-        font-weight: 600;
-    }
-
-    div.stButton > button:hover {
-        background: #8f7048;
-        color: white;
-    }
-    </style>
+        <div class="auth-heading">
+            <div class="auth-kicker">ADMINISTRATION PORTAL</div>
+            <h1>Admin Registration</h1>
+            <p>Create an administrator account to coordinate wedding modules.</p>
+        </div>
     """, unsafe_allow_html=True)
 
     # =====================================================
     # 2. SIGNUP LAYOUT
     # =====================================================
 
-    left, center, right = st.columns([1, 1.5, 1])
+    left, center, right = st.columns([1, 1.4, 1])
 
     with center:
 
-        st.html("""
+        st.markdown("""
         <div class="signup-card">
-            <div style="font-size:42px;">👑</div>
-
-            <h2>Admin Registration</h2>
-
-            <p>
+            <div style="font-size:2.1rem;">👑</div>
+            <div class="login-title">Admin Registration</div>
+            <p class="login-subtitle">
                 Create your administrator account
                 to manage the wedding planning system.
             </p>
         </div>
-        """)
+        """, unsafe_allow_html=True)
 
         # =================================================
         # 3. SIGNUP FORM
