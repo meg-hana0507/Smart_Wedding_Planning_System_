@@ -288,6 +288,9 @@ class Task(Base):
     )
 
     task_name = Column(String(200), nullable=False)
+    deadline = Column(Date, nullable=True)
+    status = Column(String(50), default="Pending")
+    priority = Column(String(50), default="Medium")
 
     wedding = relationship("WeddingProfile", back_populates="tasks")
     event = relationship("Event", back_populates="tasks")

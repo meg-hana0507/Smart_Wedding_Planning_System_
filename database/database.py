@@ -1,8 +1,9 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from config import DATABASE_URL
 
 engine = create_engine(
-    "sqlite:///wedding_planner.db",
+    DATABASE_URL,
     connect_args={"check_same_thread": False}
 )
 
